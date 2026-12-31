@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Happy New Year 2027 Surprise!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Poppins:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: radial-gradient(circle at 50% 30%, #0d1528 0%, #050811 70%, #020308 100%);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  canvas#fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ---- STAGE 1: GIFT BOX ---- */
+  #giftStage {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 40%, #1d0910 0%, #08040a 75%);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  #giftStage.hidden {
+    opacity: 0;
+    transform: scale(1.15);
+    pointer-events: none;
+  }
+  .tap-hint {
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffd76a;
+    margin-bottom: 28px;
+    animation: pulseText 1.6s ease-in-out infinite;
+    text-align: center;
+    padding: 0 20px;
+  }
+  @keyframes pulseText {
+    0%, 100% { opacity: 0.55; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-4px); }
+  }
+
+  .gift-wrapper {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    cursor: pointer;
+    animation: boxFloat 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 18px 35px rgba(255, 60, 60, 0.35));
+  }
+  @keyframes boxFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-8px) rotate(-1.5deg); }
+    75% { transform: translateY(-8px) rotate(1.5deg); }
+  }
+  .gift-lid {
+    position: absolute;
+    top: 12px;
+    left: -8px;
+    width: 186px;
+    height: 44px;
+    background: linear-gradient(135deg, #d81b2d, #8a0816);
+    border-radius: 8px;
+    z-index: 3;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  }
+  .gift-lid::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 100%;
+    background: linear-gradient(90deg, #b8860b, #ffe066, #d4a017);
+  }
+  .gift-bow {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 36px;
+    z-index: 4;
+  }
+  .bow-loop {
+    position: absolute;
+    width: 40px;
+    height: 28px;
+    border: 7px solid #ffd54f;
+    border-radius: 50% 50% 10% 50%;
+    top: 2px;
+    box-shadow: inset 0 0 8px rgba(184,134,11,0.6), 0 3px 8px rgba(0,0,0,0.4);
+  }
+  .bow-loop.left { left: 2px; transform: rotate(-18deg); }
+  .bow-loop.right { right: 2px; transform: scaleX(-1) rotate(-18deg); }
+  .bow-knot {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background: radial-gradient(circle at 30% 30%, #fff0a8, #d4a017);
+    border-radius: 50%;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    z-index: 5;
+  }
+  .gift-body {
+    position: absolute;
+    top: 52px;
+    left: 0;
+    width: 170px;
+    height: 118px;
+    background: linear-gradient(145deg, #b80f20, #6d0410);
+    border-radius: 0 0 12px 12px;
+    z-index: 2;
+    overflow: hidden;
+    box-shadow: inset 0 8px 18px rgba(0,0,0,0.35);
+  }
+  .gift-body::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 100%;
+    background: linear-gradient(90deg, #b8860b, #ffe066, #d4a017);
+  }
+  .gift-body::after {
+    content: '';
+    position: absolute;
+    top: 42%;
+    left: 0;
+    width: 100%;
+    height: 22px;
+    background: linear-gradient(180deg, #ffe066, #d4a017);
+  }
+  .gift-wrapper.opening .gift-lid {
+    transform: translateY(-90px) rotate(-18deg);
+    opacity: 0;
+  }
+  .gift-for {
+    margin-top: 28px;
+    font-size: 1.05rem;
+    color: #fff;
+    opacity: 0.9;
+    text-align: center;
+  }
+  .gift-for span { color: #ffd54f; font-weight: 700; }
+
+  /* ---- STAGE 2: PLUG & SOCKET + VILLAGE HOUSE 2026 ---- */
+  #sceneStage {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  #sceneStage.active { opacity: 1; }
+
+  /* Plug & Socket overlay (centered briefly) */
+  #plugOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 8, 17, 0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  #plugOverlay.active { opacity: 1; }
+  .plug-arena {
+    position: relative;
+    width: 300px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .socket-box {
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(145deg, #f2f2f2, #c9c9c9);
+    border-radius: 14px;
+    position: absolute;
+    right: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6), inset 0 2px 4px #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .socket-hole {
+    width: 14px;
+    height: 14px;
+    background: #1a1a1a;
+    border-radius: 50%;
+    box-shadow: inset 0 2px 4px #000;
+  }
+  .plug-body {
+    position: absolute;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    transition: transform 0.9s cubic-bezier(0.34, 1.25, 0.64, 1);
+  }
+  .plug-body.plugged { transform: translateX(108px); }
+  .plug-cord {
+    width: 55px;
+    height: 8px;
+    background: #222;
+    border-radius: 4px;
+  }
+  .plug-head {
+    width: 48px;
+    height: 54px;
+    background: linear-gradient(145deg, #333, #111);
+    border-radius: 8px 14px 14px 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+  }
+  .plug-pins {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pin {
+    width: 24px;
+    height: 6px;
+    background: linear-gradient(90deg, #ffd54f, #c0c0c0);
+    border-radius: 0 3px 3px 0;
+  }
+  .spark-flash {
+    position: absolute;
+    right: 75px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff8c4;
+    box-shadow: 0 0 30px 18px #ffd54f, 0 0 60px 30px #ff9800;
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  .spark-flash.boom {
+    animation: sparkPop 0.55s ease-out forwards;
+  }
+  @keyframes sparkPop {
+    0% { opacity: 1; transform: scale(0.3); }
+    40% { opacity: 1; transform: scale(1.8); }
+    100% { opacity: 0; transform: scale(2.8); }
+  }
+
+  /* Village House Silhouette & 2026 LED Sign */
+  .village-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 0;
+  }
+  .led-2026 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 11vw, 5.2rem);
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: #3a2d15;
+    margin-bottom: -10px;
+    z-index: 2;
+    transition: color 0.5s ease, text-shadow 0.5s ease, opacity 1s ease;
+  }
+  .led-2026.lit {
+    color: #ffe28a;
+    text-shadow:
+      0 0 12px #ffae00,
+      0 0 28px #ff8c00,
+      0 0 55px rgba(255, 165, 0, 0.75);
+  }
+  .led-2026.flicker-out {
+    animation: flickerOut 20s linear forwards;
+  }
+  @keyframes flickerOut {
+    0%   { opacity: 1; color: #ffe28a; text-shadow: 0 0 14px #ffae00, 0 0 36px #ff8c00; }
+    15%  { opacity: 0.9; }
+    25%  { opacity: 0.5; }
+    30%  { opacity: 0.95; }
+    45%  { opacity: 0.65; }
+    55%  { opacity: 0.3; }
+    62%  { opacity: 0.8; }
+    75%  { opacity: 0.4; }
+    85%  { opacity: 0.15; }
+    92%  { opacity: 0.5; }
+    100% { opacity: 0; color: #2b2110; text-shadow: none; }
+  }
+
+  .signing-out-text {
+    font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #ffd773;
+    opacity: 0;
+    margin-bottom: 18px;
+    text-align: center;
+    padding: 0 16px;
+    transition: opacity 1s ease;
+    min-height: 36px;
+  }
+  .signing-out-text.show { opacity: 1; }
+
+  .progress-bar-wrap {
+    width: 220px;
+    height: 4px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .progress-bar-wrap.show { opacity: 1; }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9800, #ffe066);
+  }
+  .progress-bar-fill.run {
+    animation: barFill 20s linear forwards;
+  }
+  @keyframes barFill {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  .village-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 -6px 20px rgba(0,0,0,0.8));
+  }
+  .house-window {
+    fill: #1a1e2e;
+    transition: fill 0.6s ease, filter 0.6s ease;
+  }
+  .house-window.lit {
+    fill: #ffd275;
+    filter: drop-shadow(0 0 8px #ffae00);
+  }
+
+  /* ---- STAGE 3: GRAND 2027 WISH ---- */
+  #wishStage {
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease;
+  }
+  #wishStage.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .year-2027 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3.8rem, 15vw, 7rem);
+    font-weight: 900;
+    background: linear-gradient(180deg, #fff6c2 0%, #ffd54f 45%, #ff8f00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 28px rgba(255, 193, 7, 0.65));
+    transform: scale(0.5);
+    opacity: 0;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+  }
+  .year-2027.pop { transform: scale(1); opacity: 1; }
+
+  .wish-heading {
+    font-size: clamp(1.3rem, 5vw, 2rem);
+    font-weight: 700;
+    color: #fff;
+    margin-top: 8px;
+    text-shadow: 0 2px 14px rgba(255, 213, 79, 0.4);
+  }
+  .wish-heading span { color: #ffd54f; }
+
+  .made-by {
+    margin-top: 10px;
+    font-size: clamp(1rem, 3.8vw, 1.25rem);
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  .made-by .hearts {
+    display: inline-block;
+    margin-left: 6px;
+    animation: heartBeat 1.2s ease-in-out infinite;
+  }
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+  }
+
+  .custom-desc {
+    margin-top: 14px;
+    max-width: 420px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 215, 106, 0.25);
+    padding: 10px 16px;
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+  }
+
+  .own-btn {
+    margin-top: 30px;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #ffd54f, #ff8f00);
+    color: #1a0f00;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255, 152, 0, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .own-btn:active { transform: scale(0.95); }
+
+  /* ---- MODAL: OWN CREATION ---- */
+  #createModal {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(4, 7, 15, 0.85);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #createModal.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(160deg, #161d31, #0c101d);
+    border: 1px solid rgba(255, 213, 79, 0.35);
+    border-radius: 20px;
+    padding: 26px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+  .modal-card h2 {
+    font-size: 1.3rem;
+    color: #ffd54f;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .field textarea { resize: none; height: 68px; }
+  .field input:focus, .field textarea:focus { border-color: #ffd54f; }
+  .action-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-wa {
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .btn-copy {
+    padding: 11px;
+    border: 1px solid rgba(255,213,79,0.45);
+    border-radius: 12px;
+    background: rgba(255,213,79,0.1);
+    color: #ffd54f;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fxCanvas"></canvas>
+
+<!-- External MP3 (place music.mp3 in the same folder as index.html) -->
+<audio id="bgMusic" src="music.mp3" preload="auto"></audio>
+
+<!-- STAGE 1: RED & GOLD GIFT BOX -->
+<div id="giftStage">
+  <div class="tap-hint">Tap the Gift Box to Open Your Surprise</div>
+  <div class="gift-wrapper" id="giftBox">
+    <div class="gift-bow">
+      <div class="bow-loop left"></div>
+      <div class="bow-loop right"></div>
+      <div class="bow-knot"></div>
+    </div>
+    <div class="gift-lid"></div>
+    <div class="gift-body"></div>
+  </div>
+  <div class="gift-for" id="giftForLabel">For <span>Friend</span></div>
+</div>
+
+<!-- PLUG & SOCKET TRANSITION -->
+<div id="plugOverlay">
+  <div class="plug-arena">
+    <div class="plug-body" id="plugBody">
+      <div class="plug-cord"></div>
+      <div class="plug-head"></div>
+      <div class="plug-pins">
+        <div class="pin"></div>
+        <div class="pin"></div>
+      </div>
+    </div>
+    <div class="socket-box">
+      <div class="socket-hole"></div>
+      <div class="socket-hole"></div>
+    </div>
+    <div class="spark-flash" id="sparkFlash"></div>
+  </div>
+</div>
+
+<!-- STAGE 2: VILLAGE HOUSE + 2026 SIGNING OUT (20s) -->
+<div id="sceneStage">
+  <div class="village-wrap">
+    <div class="led-2026" id="led2026">2026</div>
+    <div class="signing-out-text" id="signingOutText">2026 Signing Out...</div>
+    <div class="progress-bar-wrap" id="progressWrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <!-- Village Silhouette SVG -->
+    <svg class="village-svg" viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg">
+      <!-- Ground hill -->
+      <path d="M0,190 Q200,150 400,175 T800,185 L800,220 L0,220 Z" fill="#060913"/>
+      <!-- Trees -->
+      <path d="M90,180 L110,120 L130,180 Z M105,180 L105,195 L115,195 L115,180 Z" fill="#04070f"/>
+      <path d="M670,185 L695,115 L720,185 Z M690,185 L690,200 L700,200 L700,185 Z" fill="#04070f"/>
+      <!-- Main House -->
+      <polygon points="310,115 400,60 490,115" fill="#0b1020"/>
+      <rect x="325" y="115" width="150" height="75" fill="#080c18"/>
+      <rect class="house-window" id="win1" x="348" y="135" width="28" height="26" rx="3"/>
+      <rect class="house-window" id="win2" x="424" y="135" width="28" height="26" rx="3"/>
+      <rect x="387" y="148" width="26" height="42" fill="#04060d"/>
+      <!-- Side Hut -->
+      <polygon points="180,150 230,120 280,150" fill="#090e1c"/>
+      <rect x="192" y="150" width="76" height="40" fill="#070a14"/>
+      <rect class="house-window" id="win3" x="218" y="160" width="20" height="16" rx="2"/>
+      <!-- Distant Hut -->
+      <polygon points="540,148 585,122 630,148" fill="#090e1c"/>
+      <rect x="550" y="148" width="70" height="42" fill="#070a14"/>
+      <rect class="house-window" id="win4" x="574" y="158" width="20" height="16" rx="2"/>
+    </svg>
+  </div>
+</div>
+
+<!-- STAGE 3: GRAND 2027 WISH -->
+<div id="wishStage">
+  <div class="year-2027" id="year2027">2027</div>
+  <div class="wish-heading" id="wishHeading">Happy New Year for <span>Friend</span></div>
+  <div class="made-by" id="madeByLine">Made by <span id="senderNameSpan">Georgu</span> <span class="hearts">❤️❤️</span></div>
+  <div class="custom-desc" id="customDescBox" style="display:none;"></div>
+  <button class="own-btn" id="openCreateBtn">Own Creation ✨</button>
+</div>
+
+<!-- MODAL: OWN CREATION -->
+<div id="createModal">
+  <div class="modal-card">
+    <button class="modal-close" id="closeModalBtn">&times;</button>
+    <h2>Create Your Own Wish ✨</h2>
+    <div class="field">
+      <label>Receiver Name (ആർക്കാണ് അയക്കുന്നത്?)</label>
+      <input type="text" id="inTo" placeholder="e.g. Ayush" />
+    </div>
+    <div class="field">
+      <label>Your Name (നിങ്ങളുടെ പേര്)</label>
+      <input type="text" id="inFrom" placeholder="e.g. Georgu" />
+    </div>
+    <div class="field">
+      <label>Short Description (Optional - സ്ക്രീനിൽ മാത്രം കാണിക്കും)</label>
+      <textarea id="inMsg" placeholder="Wishing you an amazing year ahead..."></textarea>
+    </div>
+    <div class="action-row">
+      <button class="btn-wa" id="shareWaBtn">Share on WhatsApp 📲</button>
+      <button class="btn-copy" id="copyLinkBtn">Copy Share Link 📋</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---- URL PARAMETERS ----
+  const params = new URLSearchParams(window.location.search);
+  const toName = (params.get('to') || 'Ayush').trim();
+  const fromName = (params.get('from') || 'Georgu').trim();
+  const msgText = (params.get('msg') || '').trim();
+
+  document.getElementById('giftForLabel').innerHTML = `For <span>${escapeHtml(toName)}</span>`;
+  document.getElementById('wishHeading').innerHTML = `Happy New Year for <span>${escapeHtml(toName)}</span>`;
+  document.getElementById('senderNameSpan').textContent = fromName;
+
+  const descBox = document.getElementById('customDescBox');
+  if (msgText) {
+    descBox.textContent = msgText;
+    descBox.style.display = 'block';
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // ---- AUDIO ENGINE (SFX + MP3 + Fallback Synth) ----
+  let audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playSparkSound() {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(900, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.17);
+  }
+
+  function playWhooshAndBoom() {
+    const ctx = getCtx();
+    // Whoosh up
+    const bufSize = ctx.sampleRate * 1.2;
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(300, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(1800, ctx.currentTime + 1.0);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.01, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.25, ctx.currentTime + 0.8);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.1);
+    noise.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    noise.start();
+
+    // Big Boom at 1.05s
+    setTimeout(() => {
+      const boomBuf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+      const bData = boomBuf.getChannelData(0);
+      for (let i = 0; i < bData.length; i++) bData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.4));
+      const boom = ctx.createBufferSource();
+      boom.buffer = boomBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(420, ctx.currentTime);
+      const bg = ctx.createGain();
+      bg.gain.setValueAtTime(0.7, ctx.currentTime);
+      bg.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.4);
+      boom.connect(lp); lp.connect(bg); bg.connect(ctx.destination);
+      boom.start();
+    }, 1050);
+  }
+
+  function startFallbackAmbient() {
+    const ctx = getCtx();
+    const notes = [220, 261.63, 329.63, 392.00];
+    let step = 0;
+    const iv = setInterval(() => {
+      if (step > 36) { clearInterval(iv); return; }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[step % notes.length];
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 1.25);
+      step++;
+    }, 550);
+  }
+
+  function playMusic() {
+    const audio = document.getElementById('bgMusic');
+    audio.volume = 0.0;
+    audio.play().then(() => {
+      let v = 0;
+      const fade = setInterval(() => {
+        v += 0.04;
+        if (v >= 0.85) { audio.volume = 0.85; clearInterval(fade); }
+        else audio.volume = v;
+      }, 150);
+    }).catch(() => {
+      startFallbackAmbient();
+    });
+  }
+
+  function speakWish() {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(
+      `Happy New Year ${toName}! Made by ${fromName}.`
+    );
+    utter.rate = 0.92;
+    utter.pitch = 1.05;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // ---- FIREWORKS CANVAS ----
+  const canvas = document.getElementById('fxCanvas');
+  const ctx2d = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+  const particles = [];
+  const rockets = [];
+
+  function launchGrandRocket() {
+    rockets.push({
+      x: W / 2,
+      y: H,
+      vx: 0,
+      vy: -(H * 0.0145),
+      targetY: H * 0.30,
+      exploded: false
+    });
+  }
+
+  function burst(x, y, count = 140) {
+    const colors = ['#ffd54f', '#ff9800', '#ff5252', '#fff9c4', '#4fc3f7'];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 6 + 1.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        alpha: 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: Math.random() * 3 + 1.5
+      });
+    }
+  }
+
+  function animateFx() {
+    ctx2d.fillStyle = 'rgba(5, 8, 17, 0.22)';
+    ctx2d.fillRect(0, 0, W, H);
+
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.x += r.vx; r.y += r.vy;
+      ctx2d.beginPath();
+      ctx2d.arc(r.x, r.y, 4.5, 0, Math.PI * 2);
+      ctx2d.fillStyle = '#ffe082';
+      ctx2d.fill();
+      if (r.y <= r.targetY) {
+        burst(r.x, r.y, 180);
+        rockets.splice(i, 1);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.045;
+      p.alpha -= 0.011;
+      if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+      ctx2d.globalAlpha = p.alpha;
+      ctx2d.fillStyle = p.color;
+      ctx2d.beginPath();
+      ctx2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
+    ctx2d.globalAlpha = 1;
+    requestAnimationFrame(animateFx);
+  }
+  animateFx();
+
+  // ---- MAIN SEQUENCE ----
+  let started = false;
+  document.getElementById('giftBox').addEventListener('click', () => {
+    if (started) return;
+    started = true;
+    getCtx();
+    document.getElementById('giftBox').classList.add('opening');
+
+    // Step 1: Hide gift box, show Plug & Socket
+    setTimeout(() => {
+      document.getElementById('giftStage').classList.add('hidden');
+      const plugOv = document.getElementById('plugOverlay');
+      plugOv.classList.add('active');
+
+      setTimeout(() => {
+        document.getElementById('plugBody').classList.add('plugged');
+        setTimeout(() => {
+          document.getElementById('sparkFlash').classList.add('boom');
+          playSparkSound();
+
+          // Step 2: Show Village + Light up 2026
+          setTimeout(() => {
+            plugOv.classList.remove('active');
+            const scene = document.getElementById('sceneStage');
+            scene.classList.add('active');
+            document.getElementById('led2026').classList.add('lit');
+            document.querySelectorAll('.house-window').forEach(w => w.classList.add('lit'));
+
+            // Step 3: Start 20s Signing Out + Music
+            setTimeout(() => {
+              document.getElementById('led2026').classList.add('flicker-out');
+              document.getElementById('signingOutText').classList.add('show');
+              document.getElementById('progressWrap').classList.add('show');
+              document.getElementById('progressFill').classList.add('run');
+              playMusic();
+
+              // Step 4: After 20s, launch single Grand Firework -> 2027
+              setTimeout(() => {
+                scene.style.opacity = '0.25';
+                playWhooshAndBoom();
+                launchGrandRocket();
+
+                setTimeout(() => {
+                  const wish = document.getElementById('wishStage');
+                  wish.classList.add('active');
+                  document.getElementById('year2027').classList.add('pop');
+                  speakWish();
+
+                  // Gentle celebratory bursts afterward
+                  setInterval(() => {
+                    burst(Math.random() * W * 0.7 + W * 0.15, Math.random() * H * 0.35 + H * 0.12, 65);
+                  }, 2200);
+                }, 1150);
+              }, 20000);
+
+            }, 1200);
+          }, 700);
+        }, 850);
+      }, 300);
+    }, 600);
+  });
+
+  // ---- MODAL & SHARING ----
+  const modal = document.getElementById('createModal');
+  document.getElementById('openCreateBtn').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+
+  function buildLink() {
+    const t = document.getElementById('inTo').value.trim() || 'Friend';
+    const f = document.getElementById('inFrom').value.trim() || 'Georgu';
+    const m = document.getElementById('inMsg').value.trim();
+    const base = window.location.origin + window.location.pathname;
+    const q = new URLSearchParams({ to: t, from: f });
+    if (m) q.set('msg', m);
+    return { url: `${base}?${q.toString()}`, t, f };
+  }
+
+  document.getElementById('shareWaBtn').addEventListener('click', () => {
+    const { url, t, f } = buildLink();
+    const txt = `🎉 Happy New Year 2027, ${t}! Open your special surprise from ${f} 🎁👇
+${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+  });
+
+  document.getElementById('copyLinkBtn').addEventListener('click', () => {
+    const { url } = buildLink();
+    navigator.clipboard.writeText(url).then(() => {
+      alert('Link copied! Now share it on WhatsApp 🎉');
+    }).catch(() => {
+      prompt('Copy this link:', url);
+    });
+  });
+</script>
+</body>
+</html>
